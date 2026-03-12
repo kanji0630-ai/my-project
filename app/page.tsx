@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getOrCreateUserId, createConversation, saveMessage, getConversations, getMessages } from "@/lib/conversations";
+import { getOrCreateUserId, createConversation, saveMessage, getConversations, getMessages, deleteConversation } from "@/lib/conversations";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -92,6 +92,18 @@ export default function ChatPage() {
   const handleSelectChat = (id: string) => {
     setCurrentChatId(id);
     setInput("");
+  };
+
+  const handleDeleteChat = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    const ok = await deleteConversation(id);
+    if (!ok) return;
+    setChats((prev) => prev.filter((c) => c.id !== id));
+    if (currentChatId === id) {
+      const rest = chats.filter((c) => c.id !== id);
+      setCurrentChatId(rest.length > 0 ? rest[0].id : null);
+      setInput("");
+    }
   };
 
   const setMessagesForCurrent = (updater: (prev: ChatMessage[]) => ChatMessage[]) => {
@@ -232,19 +244,31 @@ export default function ChatPage() {
             </p>
           )}
           {chats.map((chat) => (
-            <button
-              key={chat.id}
-              type="button"
-              onClick={() => handleSelectChat(chat.id)}
-              className={`w-full text-left px-3 py-2 rounded-md text-sm truncate block transition-colors ${
-                currentChatId === chat.id
-                  ? "bg-gray-200 dark:bg-gray-700 text-[var(--foreground)]"
-                  : "hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
-              }`}
-              title={chat.title}
-            >
-              {chat.title || "（無題）"}
-            </button>
+            <div key={chat.id} className="flex items-center group">
+              <button
+                type="button"
+                onClick={() => handleSelectChat(chat.id)}
+                className={`flex-1 min-w-0 text-left px-3 py-2 rounded-md text-sm truncate block transition-colors ${
+                  currentChatId === chat.id
+                    ? "bg-gray-200 dark:bg-gray-700 text-[var(--foreground)]"
+                    : "hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
+                }`}
+                title={chat.title}
+              >
+                {chat.title || "（無題）"}
+              </button>
+              {loadedFromDb && (
+                <button
+                  type="button"
+                  onClick={(e) => handleDeleteChat(e, chat.id)}
+                  className="shrink-0 p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-gray-200 dark:hover:bg-gray-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                  title="会話を削除"
+                  aria-label="会話を削除"
+                >
+                  ×
+                </button>
+              )}
+            </div>
           ))}
         </nav>
       </aside>

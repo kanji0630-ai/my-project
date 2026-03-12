@@ -99,3 +99,17 @@ export async function getMessages(conversationId: string): Promise<
     content: r.content ?? "",
   }));
 }
+
+/** 会話を削除する（関連メッセージは CASCADE で削除される）。 */
+export async function deleteConversation(conversationId: string): Promise<boolean> {
+  const { error } = await supabase
+    .from("conversations")
+    .delete()
+    .eq("id", conversationId);
+
+  if (error) {
+    console.error("deleteConversation:", error);
+    return false;
+  }
+  return true;
+}
