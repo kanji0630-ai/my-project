@@ -1,5 +1,34 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## チャットUIの起動方法（推奨）
+
+**開発サーバーで Internal Server Error が出る場合は、本番モードで起動してください。**
+
+```bash
+# 1. ビルド
+npm run build
+
+# 2. 起動（http://127.0.0.1:3000 で開く）
+npm run start
+```
+
+または一括で:
+
+```bash
+npm run run
+```
+
+ブラウザで [http://127.0.0.1:3000](http://127.0.0.1:3000) を開いてチャットを利用できます。
+
+- **APIキー**: `.env.local` に `OPENAI_API_KEY` を設定（`.gitignore` 済み）
+- **モデル**: `.env.local` の `OPENAI_MODEL` で変更可能（未設定時は `gpt-4o-mini`）
+
+### Supabase プロジェクトの作成
+
+1. [Supabase](https://supabase.com/dashboard) にログインし **New project** でプロジェクトを作成する。
+2. プロジェクトの **Settings → API** で **Project URL** と **anon public** キーをコピーする。
+3. `.env.local.example` を `.env.local` にコピーし、`NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` を設定する。
+
 ## Getting Started
 
 First, run the development server:
