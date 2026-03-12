@@ -29,6 +29,8 @@ npm run run
 2. プロジェクトの **Settings → API** で **Project URL** と **anon public** キーをコピーする。
 3. `.env.local.example` を `.env.local` にコピーし、`NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` を設定する。
 
+4. **テーブル作成**: Supabase ダッシュボードの **SQL Editor** で `supabase/migrations/001_create_tables.sql` の内容を実行する（users, conversations, messages が作成される）。
+
 ## Getting Started
 
 First, run the development server:
