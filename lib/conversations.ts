@@ -79,3 +79,23 @@ export async function getConversations(userId: string): Promise<
   }
   return (data ?? []).map((r) => ({ id: r.id, title: r.title ?? "" }));
 }
+
+/** 指定会話のメッセージ一覧を created_at 昇順で取得する。 */
+export async function getMessages(conversationId: string): Promise<
+  { role: "user" | "assistant"; content: string }[]
+> {
+  const { data, error } = await supabase
+    .from("messages")
+    .select("role, content")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("getMessages:", error);
+    return [];
+  }
+  return (data ?? []).map((r) => ({
+    role: r.role as "user" | "assistant",
+    content: r.content ?? "",
+  }));
+}

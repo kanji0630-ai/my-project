@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getOrCreateUserId, createConversation, saveMessage, getConversations } from "@/lib/conversations";
+import { getOrCreateUserId, createConversation, saveMessage, getConversations, getMessages } from "@/lib/conversations";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -66,6 +66,20 @@ export default function ChatPage() {
       if (currentChatId) localStorage.setItem(CURRENT_KEY, currentChatId);
     } catch (_) {}
   }, [chats, currentChatId, loadedFromDb]);
+
+  // DB 利用時: 選択中の会話のメッセージが未読なら取得する
+  useEffect(() => {
+    if (!loadedFromDb || !currentChatId) return;
+    const current = chats.find((c) => c.id === currentChatId);
+    if (!current || current.messages.length > 0) return;
+    getMessages(currentChatId).then((msgs) => {
+      setChats((prev) =>
+        prev.map((c) =>
+          c.id === currentChatId ? { ...c, messages: msgs } : c
+        )
+      );
+    });
+  }, [loadedFromDb, currentChatId, chats]);
 
   const currentChat = currentChatId ? chats.find((c) => c.id === currentChatId) : null;
   const messages = currentChat?.messages ?? [];
