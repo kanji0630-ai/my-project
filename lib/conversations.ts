@@ -60,6 +60,22 @@ export async function saveMessage(
     .from("conversations")
     .update({ updated_at: new Date().toISOString() })
     .eq("id", conversationId);
-  if (errConv) console.error("update conversation updated_at:", errConv);
   return true;
+}
+
+/** 指定ユーザーの会話一覧を updated_at 降順で取得する。 */
+export async function getConversations(userId: string): Promise<
+  { id: string; title: string }[]
+> {
+  const { data, error } = await supabase
+    .from("conversations")
+    .select("id, title")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    console.error("getConversations:", error);
+    return [];
+  }
+  return (data ?? []).map((r) => ({ id: r.id, title: r.title ?? "" }));
 }

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getOrCreateUserId, createConversation, saveMessage } from "@/lib/conversations";
+import { getOrCreateUserId, createConversation, saveMessage, getConversations } from "@/lib/conversations";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -29,32 +29,43 @@ export default function ChatPage() {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [loadedFromDb, setLoadedFromDb] = useState(false);
 
-  // 永続化: ローカルストレージから復元
+  // 永続化: Supabase から会話一覧を取得、未設定時はローカルストレージから復元
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const rawCurrent = localStorage.getItem(CURRENT_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Chat[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setChats(parsed);
-          const id = rawCurrent && parsed.some((c) => c.id === rawCurrent) ? rawCurrent : parsed[0].id;
-          setCurrentChatId(id);
-        }
+    getOrCreateUserId().then((userId) => {
+      if (userId) {
+        getConversations(userId).then((list) => {
+          setLoadedFromDb(true);
+          if (list.length > 0) {
+            setChats(list.map((c) => ({ id: c.id, title: c.title, messages: [] })));
+            setCurrentChatId(list[0].id);
+          }
+        });
+      } else {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const rawCurrent = localStorage.getItem(CURRENT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw) as Chat[];
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setChats(parsed);
+              const id = rawCurrent && parsed.some((c) => c.id === rawCurrent) ? rawCurrent : parsed[0].id;
+              setCurrentChatId(id);
+            }
+          }
+        } catch (_) {}
       }
-    } catch (_) {
-      // ignore
-    }
+    });
   }, []);
 
   useEffect(() => {
-    if (chats.length === 0) return;
+    if (loadedFromDb || chats.length === 0) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
       if (currentChatId) localStorage.setItem(CURRENT_KEY, currentChatId);
     } catch (_) {}
-  }, [chats, currentChatId]);
+  }, [chats, currentChatId, loadedFromDb]);
 
   const currentChat = currentChatId ? chats.find((c) => c.id === currentChatId) : null;
   const messages = currentChat?.messages ?? [];
@@ -89,7 +100,7 @@ export default function ChatPage() {
     } else {
       id = crypto.randomUUID();
     }
-    setChats((prev) => [...prev, { id, title, messages: nextMessages }]);
+    setChats((prev) => [{ id, title, messages: nextMessages }, ...prev]);
     setCurrentChatId(id);
 
     saveMessage(id, "user", nextMessages[0].content);
