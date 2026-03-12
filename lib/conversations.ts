@@ -1,3 +1,4 @@
+import type { MessageRole } from "./db-types";
 import { supabase } from "./supabase";
 
 const USER_ID_KEY = "chat-ui-user-id";
@@ -38,4 +39,27 @@ export async function createConversation(
     return null;
   }
   return data.id;
+}
+
+/** メッセージを1件保存し、会話の updated_at を更新する。 */
+export async function saveMessage(
+  conversationId: string,
+  role: MessageRole,
+  content: string
+): Promise<boolean> {
+  const { error: errMsg } = await supabase.from("messages").insert({
+    conversation_id: conversationId,
+    role,
+    content,
+  });
+  if (errMsg) {
+    console.error("saveMessage:", errMsg);
+    return false;
+  }
+  const { error: errConv } = await supabase
+    .from("conversations")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", conversationId);
+  if (errConv) console.error("update conversation updated_at:", errConv);
+  return true;
 }

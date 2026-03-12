@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getOrCreateUserId, createConversation } from "@/lib/conversations";
+import { getOrCreateUserId, createConversation, saveMessage } from "@/lib/conversations";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -92,6 +92,8 @@ export default function ChatPage() {
     setChats((prev) => [...prev, { id, title, messages: nextMessages }]);
     setCurrentChatId(id);
 
+    saveMessage(id, "user", nextMessages[0].content);
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -118,6 +120,7 @@ export default function ChatPage() {
               : c
           )
         );
+        saveMessage(id, "assistant", String(data.message));
       }
     } catch (err) {
       console.error(err);
@@ -149,6 +152,8 @@ export default function ChatPage() {
 
     setMessagesForCurrent(() => nextMessages);
 
+    saveMessage(currentChatId, "user", userMessage.content);
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -169,6 +174,7 @@ export default function ChatPage() {
           ...prev,
           { role: "assistant", content: String(data.message) },
         ]);
+        saveMessage(currentChatId, "assistant", String(data.message));
       }
     } catch (err) {
       console.error(err);
