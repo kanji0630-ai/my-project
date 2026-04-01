@@ -1,0 +1,2 @@
+-- Intentionally empty.
+-- This file is referenced by supabase/config.toml [db.seed].sql_paths.

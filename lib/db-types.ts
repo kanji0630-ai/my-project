@@ -1,7 +1,8 @@
 export type MessageRole = "user" | "assistant" | "system";
 
-export type DbUser = {
+export type DbProfile = {
   id: string;
+  email: string | null;
   created_at: string;
 };
 
